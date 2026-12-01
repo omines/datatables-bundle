@@ -25,6 +25,7 @@ use Omines\DataTablesBundle\Adapter\Doctrine\ORM\AutomaticQueryBuilder;
 use Omines\DataTablesBundle\Adapter\Doctrine\ORM\QueryBuilderProcessorInterface;
 use Omines\DataTablesBundle\Adapter\Doctrine\ORM\SearchCriteriaProvider;
 use Omines\DataTablesBundle\Column\AbstractColumn;
+use Omines\DataTablesBundle\DataTable;
 use Omines\DataTablesBundle\DataTableState;
 use Omines\DataTablesBundle\Exception\InvalidConfigurationException;
 use Omines\DataTablesBundle\Exception\MissingDependencyException;
@@ -177,7 +178,7 @@ class ORMAdapter extends AbstractAdapter
         foreach ($state->getOrderBy() as list($column, $direction)) {
             /** @var AbstractColumn $column */
             if ($column->isOrderable() && null !== ($order = $column->getOrderField())) {
-                $builder->addOrderBy($order, $direction);
+                $builder->addOrderBy($order, self::toOrderDirection($direction));
             }
         }
         if (null !== $state->getLength()) {
@@ -323,6 +324,28 @@ class ORMAdapter extends AbstractAdapter
         $this->hydrationMode = $options['hydrate'];
         $this->queryBuilderProcessors = $options['query'];
         $this->criteriaProcessors = $options['criteria'];
+    }
+
+    /**
+     * Doctrine ORM 3.7 deprecated string sort directions in favor of the PHP 8.6 SortDirection enum.
+     * Older ORM versions only accept strings.
+     *
+     * @see https://github.com/doctrine/orm/issues/11313
+     */
+    protected static function toOrderDirection(string $direction): \SortDirection|string
+    {
+        static $acceptsEnum = null;
+        $acceptsEnum ??= str_contains((string) (new \ReflectionMethod(QueryBuilder::class, 'addOrderBy'))->getParameters()[1]->getType(), 'SortDirection');
+
+        if (!$acceptsEnum) {
+            return $direction;
+        }
+
+        return match ($direction) {
+            DataTable::SORT_ASCENDING => \SortDirection::Ascending,
+            DataTable::SORT_DESCENDING => \SortDirection::Descending,
+            default => $direction,
+        };
     }
 
     private function normalizeProcessor(callable|QueryBuilderProcessorInterface $provider): QueryBuilderProcessorInterface

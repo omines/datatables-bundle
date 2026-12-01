@@ -12,16 +12,21 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Adapter;
 
+use Doctrine\Deprecations\Deprecation;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\Query\QueryException;
 use Omines\DataTablesBundle\Adapter\Doctrine\Event\ORMAdapterQueryEvent;
+use Omines\DataTablesBundle\Adapter\Doctrine\FetchJoinORMAdapter;
 use Omines\DataTablesBundle\Adapter\Doctrine\ORMAdapter;
+use Omines\DataTablesBundle\Column\TextColumn;
 use Omines\DataTablesBundle\DataTableFactory;
 use Omines\DataTablesBundle\DataTableState;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Tests\Fixtures\AppBundle\DataTable\Type\GroupedTableType;
 use Tests\Fixtures\AppBundle\DataTable\Type\ServicePersonTableType;
+use Tests\Fixtures\AppBundle\Entity\Employee;
 
 class ORMAdapterTest extends KernelTestCase
 {
@@ -70,6 +75,41 @@ class ORMAdapterTest extends KernelTestCase
         $searchColumns = $datatable->getState()->getSearchColumns();
         $this->assertCount(1, $searchColumns);
         $this->assertSame('John', $searchColumns['firstName']['search']);
+    }
+
+    /**
+     * @param class-string<ORMAdapter> $adapterClass
+     */
+    #[DataProvider('provideOrmAdapters')]
+    public function testOrderingDoesNotTriggerSortDirectionDeprecation(string $adapterClass): void
+    {
+        $link = 'https://github.com/doctrine/orm/issues/11313';
+        Deprecation::enableTrackingDeprecations();
+        Deprecation::withoutDeduplication();
+        $before = Deprecation::getTriggeredDeprecations()[$link] ?? 0;
+
+        try {
+            $datatable = $this->factory->create()
+                ->add('firstName', TextColumn::class)
+                ->add('lastName', TextColumn::class)
+                ->createAdapter($adapterClass, ['entity' => Employee::class])
+                ->setMethod(Request::METHOD_GET);
+            $datatable->handleRequest(Request::create('/?_dt=' . $datatable->getName() . '&order[0][column]=0&order[0][dir]=asc&order[1][column]=1&order[1][dir]=desc'));
+            iterator_to_array($datatable->getAdapter()->getData($datatable->getState())->getData());
+
+            $this->assertSame($before, Deprecation::getTriggeredDeprecations()[$link] ?? 0);
+        } finally {
+            Deprecation::disable();
+        }
+    }
+
+    /**
+     * @return iterable<string, array{class-string<ORMAdapter>}>
+     */
+    public static function provideOrmAdapters(): iterable
+    {
+        yield 'ORMAdapter' => [ORMAdapter::class];
+        yield 'FetchJoinORMAdapter' => [FetchJoinORMAdapter::class];
     }
 
     public function testORMAdapterQueryEvent(): void

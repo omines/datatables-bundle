@@ -104,7 +104,7 @@ class FetchJoinORMAdapter extends ORMAdapter
         foreach ($state->getOrderBy() as list($column, $direction)) {
             /** @var AbstractColumn $column */
             if ($column->isOrderable()) {
-                $builder->addOrderBy($column->getOrderField(), $direction);
+                $builder->addOrderBy($column->getOrderField(), self::toOrderDirection($direction));
             }
         }
         if (null !== $state->getLength()) {
