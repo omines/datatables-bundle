@@ -328,19 +328,11 @@ class ORMAdapter extends AbstractAdapter
 
     /**
      * Doctrine ORM 3.7 deprecated string sort directions in favor of the PHP 8.6 SortDirection enum.
-     * Older ORM versions only accept strings.
      *
      * @see https://github.com/doctrine/orm/issues/11313
      */
-    protected static function toOrderDirection(string $direction): \SortDirection|string
+    protected static function toOrderDirection(string $direction): \SortDirection
     {
-        static $acceptsEnum = null;
-        $acceptsEnum ??= str_contains((string) (new \ReflectionMethod(QueryBuilder::class, 'addOrderBy'))->getParameters()[1]->getType(), 'SortDirection');
-
-        if (!$acceptsEnum) {
-            return $direction;
-        }
-
         return match ($direction) {
             DataTable::SORT_ASCENDING => \SortDirection::Ascending,
             DataTable::SORT_DESCENDING => \SortDirection::Descending,
