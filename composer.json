@@ -62,7 +62,7 @@
         "symfony/yaml": "^6.4.13|^7.3|^8.0.1"
     },
     "conflict": {
-        "doctrine/orm": "^3.0 <3.3",
+        "doctrine/orm": "^3.0 <3.7",
         "openspout/openspout": "^5",
         "phpoffice/phpspreadsheet": "<4.5",
         "symfony/twig-bridge": "<6.4.19"
