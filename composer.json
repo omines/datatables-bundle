@@ -25,6 +25,7 @@
         "symfony/framework-bundle": "^6.4.27|^7.3|^8.0",
         "symfony/options-resolver": "^6.4.49|^7.3|^8.0",
         "symfony/polyfill-mbstring": "^1.31.0",
+        "symfony/polyfill-php86": "^1.44.1",
         "symfony/property-access": "^6.4.50|^7.3|^8.0",
         "symfony/translation": "^6.4.26|^7.3|^8.0"
     },
@@ -62,8 +63,8 @@
         "symfony/yaml": "^6.4.13|^7.3|^8.0.1"
     },
     "conflict": {
-        "doctrine/orm": "^3.0 <3.7",
-        "openspout/openspout": "^5",
+        "doctrine/orm": "<3.7",
+        "openspout/openspout": ">=5",
         "phpoffice/phpspreadsheet": "<4.5",
         "symfony/twig-bridge": "<6.4.19"
     },
