@@ -69,6 +69,7 @@
         "symfony/twig-bridge": "<6.4.19"
     },
     "suggest": {
+        "ext-mbstring": "Speed up multibyte string processing",
         "doctrine/doctrine-bundle": "For integrated access to Doctrine object managers",
         "doctrine/orm": "For full automated integration with Doctrine entities",
         "mongodb/mongodb": "For integration with MongoDB collections",
