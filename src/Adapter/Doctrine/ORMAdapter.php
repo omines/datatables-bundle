@@ -333,11 +333,7 @@ class ORMAdapter extends AbstractAdapter
      */
     protected static function toOrderDirection(string $direction): \SortDirection
     {
-        return match ($direction) {
-            DataTable::SORT_ASCENDING => \SortDirection::Ascending,
-            DataTable::SORT_DESCENDING => \SortDirection::Descending,
-            default => $direction,
-        };
+        return DataTable::SORT_DESCENDING === $direction ? \SortDirection::Descending : \SortDirection::Ascending;
     }
 
     private function normalizeProcessor(callable|QueryBuilderProcessorInterface $provider): QueryBuilderProcessorInterface
